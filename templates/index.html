@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>レンタカーダッシュボード</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: #f5f5f5; }
+        h1   { color: #333; }
+        .cards {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            min-width: 150px;
+        }
+        .card h3 {
+            margin: 0 0 8px 0;
+            color: #666;
+            font-size: 14px;
+        }
+        .card p {
+            margin: 0;
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+        }
+        .charts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .chart-box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <h1>🚗 レンタカーダッシュボード</h1>
+    <!-- ↓ この1行を追加 -->
+    <a href="/add" style="display:inline-block; margin-bottom:16px;
+       padding:8px 16px; background:#10b981; color:white;
+       border-radius:4px; text-decoration:none;">＋ 新規予約を追加</a>
+
+    <a href="/reservations" style="display:inline-block; margin-bottom:16px;
+       margin-left:8px; padding:8px 16px; background:#6b7280; color:white;
+       border-radius:4px; text-decoration:none;">📋 予約一覧・編集</a>
+
+    <!-- フィルター -->
+    <form method="POST" style="margin-bottom: 20px;">
+        <label style="font-weight:bold; margin-right:10px;">月を選択：</label>
+        <select name="month" style="padding:8px; border-radius:4px; margin-right:10px;">
+            <option value="all"  {% if selected_month == 'all'  %}selected{% endif %}>全月</option>
+            <option value="1"    {% if selected_month == '1'    %}selected{% endif %}>1月</option>
+            <option value="2"    {% if selected_month == '2'    %}selected{% endif %}>2月</option>
+            <option value="3"    {% if selected_month == '3'    %}selected{% endif %}>3月</option>
+            <option value="4"    {% if selected_month == '4'    %}selected{% endif %}>4月</option>
+            <option value="5"    {% if selected_month == '5'    %}selected{% endif %}>5月</option>
+        </select>
+        <button type="submit" style="padding:8px 16px; background:#3b82f6;
+                color:white; border:none; border-radius:4px; cursor:pointer;">
+            絞り込む
+        </button>
+    </form>
+    <!-- KPIカード -->
+    <div class="cards">
+        <div class="card">
+            <h3>総売上</h3>
+            <p>¥{{ "{:,}".format(total_sales) }}</p>
+        </div>
+        <div class="card">
+            <h3>予約件数</h3>
+            <p>{{ total_reservations }}件</p>
+        </div>
+        <div class="card">
+            <h3>稼働率（平均）</h3>
+            <p>{{ avg_utilization }}%</p>
+        </div>
+    </div>
+
+    <!-- グラフ -->
+    <div class="charts">
+        <div class="chart-box">
+            <h3>月別売上</h3>
+            <canvas id="monthlyChart" width="400" height="300"></canvas>
+        </div>
+        <div class="chart-box">
+            <h3>車種別予約数</h3>
+            <canvas id="carChart" width="400" height="300"></canvas>
+        </div>
+        <div class="chart-box">
+            <h3>月別稼働率（%）</h3>
+            <canvas id="utilChart" width="400" height="300"></canvas>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // 月別売上グラフ
+        new Chart(document.getElementById('monthlyChart'), {
+            type: 'bar',
+            data: {
+                labels: {{ monthly_labels | tojson }},
+                datasets: [{
+                    label: '売上（円）',
+                    data: {{ monthly_values | tojson }},
+                    backgroundColor: 'rgba(54, 162, 235, 0.6)'
+                }]
+            }
+        });
+
+        // 車種別予約数グラフ
+        new Chart(document.getElementById('carChart'), {
+            type: 'pie',
+            data: {
+                labels: {{ car_labels | tojson }},
+                datasets: [{
+                    data: {{ car_values | tojson }},
+                    backgroundColor: [
+                        '#FF6384','#36A2EB','#FFCE56','#4BC0C0','#9966FF'
+                    ]
+                }]
+            }
+        });
+
+        // 月別稼働率グラフ
+        new Chart(document.getElementById('utilChart'), {
+            type: 'line',
+            data: {
+                labels: {{ util_labels | tojson }},
+                datasets: [{
+                    label: '稼働率（%）',
+                    data: {{ util_values | tojson }},
+                    borderColor: 'rgba(255, 99, 132, 1)',
+                    backgroundColor: 'rgba(255, 99, 132, 0.1)',
+                    tension: 0.3,
+                    fill: true
+                }]
+            }
+        });
+    </script>
+</body>
+</html>

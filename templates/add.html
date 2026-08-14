@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>予約追加</title>
+    <style>
+        body  { font-family: sans-serif; padding: 40px; background: #f5f5f5; }
+        .box  { background: white; padding: 30px; border-radius: 8px;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1); max-width: 500px; }
+        label { display: block; margin-top: 16px;
+                font-weight: bold; color: #555; }
+        select, input {
+                width: 100%; padding: 8px; margin-top: 4px;
+                border: 1px solid #ddd; border-radius: 4px; }
+        button { margin-top: 24px; width: 100%; padding: 12px;
+                 background: #3b82f6; color: white;
+                 border: none; border-radius: 4px;
+                 font-size: 16px; cursor: pointer; }
+        a     { display: block; margin-top: 16px; color: #3b82f6; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>🚗 新規予約追加</h2>
+        <form method="POST">
+
+            <label>車種</label>
+            <select name="car_id">
+                {% for car in cars %}
+                <option value="{{ car.id }}">
+                    {{ car.name }}（¥{{ car.daily_rate }}/日）
+                </option>
+                {% endfor %}
+            </select>
+
+            <label>顧客</label>
+            <select name="customer_id">
+                {% for customer in customers %}
+                <option value="{{ customer.id }}">
+                    {{ customer.name }}（{{ customer.prefecture }}）
+                </option>
+                {% endfor %}
+            </select>
+
+            <label>貸出日</label>
+            <input type="date" name="start_date">
+
+            <label>返却日</label>
+            <input type="date" name="end_date">
+
+            <label>金額（円）</label>
+            <input type="number" name="amount" placeholder="例：16000">
+
+            <button type="submit">予約を追加する</button>
+        </form>
+        <a href="/">← ダッシュボードに戻る</a>
+    </div>
+</body>
+</html>

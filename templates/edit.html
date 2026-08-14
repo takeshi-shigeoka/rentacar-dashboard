@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>予約編集</title>
+    <style>
+        body  { font-family: sans-serif; padding: 40px; background: #f5f5f5; }
+        .box  { background: white; padding: 30px; border-radius: 8px;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1); max-width: 500px; }
+        label { display: block; margin-top: 16px;
+                font-weight: bold; color: #555; }
+        input { width: 100%; padding: 8px; margin-top: 4px;
+                border: 1px solid #ddd; border-radius: 4px; }
+        button { margin-top: 24px; width: 100%; padding: 12px;
+                 background: #f59e0b; color: white;
+                 border: none; border-radius: 4px;
+                 font-size: 16px; cursor: pointer; }
+        a     { display: block; margin-top: 16px; color: #3b82f6; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>✏️ 予約編集（ID: {{ row.id }}）</h2>
+        <form method="POST">
+            <label>貸出日</label>
+            <input type="date" name="start_date" value="{{ row.start_date }}">
+
+            <label>返却日</label>
+            <input type="date" name="end_date" value="{{ row.end_date }}">
+
+            <label>金額（円）</label>
+            <input type="number" name="amount" value="{{ row.amount }}">
+
+            <button type="submit">更新する</button>
+        </form>
+        <a href="/reservations">← 一覧に戻る</a>
+    </div>
+</body>
+</html>
